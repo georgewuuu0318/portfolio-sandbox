@@ -1,3 +1,4 @@
+import { categoryConflicts, categoryError } from '../config/categories.mjs';
 import styles from '../styles/blocks.css?raw';
 import { renderBlocks } from '../config/blocks';
 
@@ -61,5 +62,15 @@ CMS.registerPreviewStyle(styles + `
 
 for (const collection of ['pages', 'works', 'journal', 'site']) CMS.registerPreviewTemplate(collection, preview);
 CMS.registerPreviewTemplate('appearance', appearance);
+
+CMS.registerEventListener({
+  name: 'preSave',
+  handler: ({ entry }: any) => {
+    if (entry.get('path') !== 'src/config/site.json') return;
+    const categories = entry.getIn(['data', 'categories'])?.toJS?.() ?? [];
+    const conflicts = categoryConflicts(categories, globals.PORTFOLIO_CATEGORY_REFERENCES ?? []);
+    if (conflicts.length) throw new Error(categoryError(conflicts));
+  },
+});
 
 CMS.init({ config: { ...config, load_config_file: false } });

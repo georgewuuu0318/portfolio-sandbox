@@ -3,7 +3,7 @@ import '../styles/site.css';
 import site from '../config/site';
 import { defaultTheme, themeCss } from '../config/theme';
 import { safeUrl } from '../config/blocks';
-import { href, pages } from '../config/content';
+import { asset, href, pages } from '../config/content';
 import Theme from '../components/Theme.astro';
 const { title, description = site.description, current = '', noindex = false } = Astro.props;
 const pageTitle = title === site.name ? title : title + '｜' + site.name;
@@ -24,6 +24,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta property="og:description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     {canonical && <meta property="og:url" content={canonical.href} />}
+    {Astro.site && <link rel="alternate" type="application/rss+xml" title={site.name} href={asset("rss.xml")} />}
     {noindex && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
     <style is:inline set:html={themeCss}></style>

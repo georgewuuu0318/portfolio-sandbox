@@ -1,3 +1,6 @@
+import settings from './site.json';
+import { categoryConflicts, categoryError } from './categories.mjs';
+
 interface Entry {
   url?: string;
   frontmatter: {
@@ -30,6 +33,12 @@ function publishedEntries(files: Record<string, Entry>) {
 export const pages = publishedEntries(pageFiles);
 export const works = publishedEntries(workFiles);
 export const journal = publishedEntries(journalFiles);
+export const publicCategoryReferences = works.flatMap(({ title, category }) => category ? [{ title, category }] : []);
+
+if (import.meta.env.PROD) {
+  const conflicts = categoryConflicts(settings.categories, Object.values(workFiles).map(({ frontmatter }) => frontmatter));
+  if (conflicts.length) throw new Error(categoryError(conflicts));
+}
 export function href(path = '') {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return path ? base + '/' + path.replace(/^\/+|\/+$/g, '') + '/' : base + '/';

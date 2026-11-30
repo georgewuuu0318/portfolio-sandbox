@@ -2,7 +2,7 @@
 export const prerender = true;
 import { config as baseConfig } from '../../admin/schema';
 import { oauth, repo } from '../../admin/deployment';
-import { asset, href } from '../../config/content';
+import { asset, href, publicCategoryReferences } from '../../config/content';
 const local = import.meta.env.DEV;
 const enabled = local || Boolean(repo && oauth);
 const port = process.env.CMS_PORT && /^\d{1,5}$/.test(process.env.CMS_PORT) ? process.env.CMS_PORT : '8081';
@@ -25,6 +25,7 @@ const adminUrl = asset('/admin/decap-cms.js');
   <meta name="robots" content="noindex, nofollow" />
   <title>網站管理</title>
   <style is:global>
+  .portfolio-order-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .release-tools { position: fixed; z-index: 20; bottom: 12px; right: 12px; padding: 7px 12px; background: #193b50; color: white; border-radius: 7px; font: 14px/1.5 system-ui; }
   </style>
 </head>
@@ -33,7 +34,7 @@ const adminUrl = asset('/admin/decap-cms.js');
     {!local && <a class="release-tools" href={href("admin/tools")}>發布狀態與備份</a>}
     <script is:inline>window.CMS_MANUAL_INIT = true;</script>
     <script is:inline src={adminUrl}></script>
-    <script is:inline define:vars={{ config }}>window.PORTFOLIO_CONFIG = config;</script>
+    <script is:inline define:vars={{ config, publicCategoryReferences }}>window.PORTFOLIO_CONFIG = config; window.PORTFOLIO_CATEGORY_REFERENCES = publicCategoryReferences;</script>
     <script>import '../../admin/editor';</script>
   </> : <main><h1>網站管理</h1><p>本站的 GitHub 登入尚未設定。管理者可使用本機開發伺服器。</p></main>}
 </body>
