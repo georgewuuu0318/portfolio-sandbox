@@ -1,18 +1,6 @@
 {
-  "font": "mono",
+  "font": "system",
   "defaultTheme": "system",
-  "light": {
-    "background": "#f5f5f7",
-    "surface": "#ffffff",
-    "text": "#1d1d1f",
-    "muted": "#565b63",
-    "brand": "#31566f"
-  },
-  "dark": {
-    "background": "#16181c",
-    "surface": "#202329",
-    "text": "#f2f3f5",
-    "muted": "#b7bdc6",
-    "brand": "#a6cce8"
-  }
+  "light": {"background":"#f5f5f7","surface":"#ffffff","text":"#1d1d1f","muted":"#565b63","brand":"#31566f"},
+  "dark": {"background":"#16181c","surface":"#202329","text":"#f2f3f5","muted":"#b7bdc6","brand":"#a6cce8"}
 }
