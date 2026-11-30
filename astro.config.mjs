@@ -5,6 +5,6 @@ export default defineConfig({
   site: process.env.PORTFOLIO_SITE || undefined,
   base: process.env.PORTFOLIO_BASE || '/',
   output: 'static',
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
   vite: { plugins: [tailwind()] },
 });

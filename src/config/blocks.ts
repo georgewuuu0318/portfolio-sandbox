@@ -91,7 +91,13 @@ function renderBlock(block: Block, context: Context) {
       return heading + '<figure class="block-image size-' + size + ' ratio-' + ratio + (text ? ' with-caption' : '') + '">' + image(block.image, block.alt, context) + (text ? '<figcaption>' + paragraph + '</figcaption>' : '') + '</figure>';
     }
     case 'gallery': return heading + '<div class="block-gallery">' + (block.items ?? []).map((item) => image(item.image, item.alt, context)).join('') + '</div>';
-    case 'video': return heading + video(block.url, title || '影片');
+    case 'video': {
+      const source = /\.mp4(?:[?#].*)?$/i.test(block.file ?? '') ? media(block.file, context) : '';
+      const label = title || '影片';
+      return heading + (source
+        ? '<video src="' + source + '" aria-label="' + label + '" controls preload="metadata"></video>'
+        : video(block.url, label));
+    }
     case 'chart': return heading + chart(block);
     case 'table': return heading + '<div class="block-scroll"><table><thead><tr>' +
       (block.columns ?? []).map((column) => '<th scope="col">' + escapeHtml(column) + '</th>').join('') +

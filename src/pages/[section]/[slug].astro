@@ -3,7 +3,7 @@ import type { MarkdownInstance } from 'astro';
 import Blocks from '../../components/Blocks.astro';
 import type { Block } from '../../config/blocks';
 import Base from '../../layouts/Base.astro';
-import { asset, href } from '../../config/content';
+import { asset, displayDate, href } from '../../config/content';
 
 interface Metadata {
   title: string;
@@ -34,7 +34,7 @@ const { title, description, date, blocks, cover, coverAlt } = entry.frontmatter;
       {section !== 'pages' && <a class="plain-link" href={href(section)}>← {section === 'works' ? '作品與成果' : '探索與紀錄'}</a>}
       <h1>{title}</h1>
       {description && <p>{description}</p>}
-      {date && <time>{date}</time>}
+      {displayDate(date) && <time datetime={displayDate(date)}>{displayDate(date)}</time>}
     </header>
     {cover && <img class="entry-cover" src={asset(cover)} alt={coverAlt || ''} decoding="async" />}
     <Blocks blocks={blocks} />

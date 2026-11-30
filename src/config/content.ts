@@ -24,10 +24,15 @@ function publishedEntries(files: Record<string, Entry>) {
     .filter(([, entry]) => entry.frontmatter.published === true)
     .map(([file, entry]) => ({
       ...entry.frontmatter,
+      date: displayDate(entry.frontmatter.date),
       slug: file.split('/').at(-1)!.replace(/\.md$/, ''),
     }))
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
       || (b.date ?? '').localeCompare(a.date ?? ''));
+}
+
+export function displayDate(value?: string) {
+  return typeof value === 'string' ? value.replace(/^(\d{4}-\d{2}-\d{2})T.*$/, '$1') : '';
 }
 
 export const pages = publishedEntries(pageFiles);

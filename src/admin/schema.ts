@@ -23,7 +23,7 @@ const select = (label: string, name: string, options: string[], defaultValue?: s
 const values = (label: string, name: string) => field(label, name, 'list', optional);
 const image = () => field('圖片', 'image', 'image');
 const alt = () => field('替代文字', 'alt');
-const visible = field('顯示', 'visible', 'boolean', { default: true });
+const visible = field('顯示', 'visible', 'boolean', { required: false, default: true });
 const heading = field('標題', 'title', 'string', optional);
 const text = field('文字', 'text', 'text');
 const desktop = select('桌面版區塊寬度', 'desktop', ['full', 'half', 'third'], 'full');
@@ -47,7 +47,10 @@ const blocks = field('內容區塊', 'blocks', 'list', {
     type('引用', 'quote', [text, field('來源', 'credit', 'string', optional)]),
     type('圖片或圖文', 'image', [heading, image(), alt(), field('說明', 'text', 'text', optional), ...imageSizing]),
     type('相簿', 'gallery', [heading, list('圖片', 'items', [image(), alt()])]),
-    type('影片', 'video', [heading, field('YouTube、Vimeo 或 MP4 網址', 'url')]),
+    type('影片', 'video', [heading,
+      field('YouTube、Vimeo 或 MP4 網址', 'url', 'string', optional),
+      field('上傳 MP4', 'file', 'file', { ...optional, hint: '可上傳 MP4 或填寫網址。若兩者都有，使用上傳的影片。' }),
+    ]),
     type('長條圖與數據表', 'chart', [heading, field('單位', 'unit', 'string', optional), list('數據', 'items', [field('名稱', 'label'), field('數值', 'value', 'number', { value_type: 'float', min: 0 })])]),
     type('表格', 'table', [heading, values('欄名', 'columns'), list('列資料', 'rows', [values('一列的各格文字', 'cells')])]),
     type('數據卡片', 'metric', [heading, field('數值與單位', 'value'), field('說明', 'text', 'text', optional)]),
