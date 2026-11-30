@@ -1,0 +1,43 @@
+---
+import type { MarkdownInstance } from 'astro';
+import Blocks from '../../components/Blocks.astro';
+import type { Block } from '../../config/blocks';
+import Base from '../../layouts/Base.astro';
+import { asset, href } from '../../config/content';
+
+interface Metadata {
+  title: string;
+  description?: string;
+  date?: string;
+  published?: boolean;
+  blocks?: Block[];
+  cover?: string;
+  coverAlt?: string;
+}
+
+export function getStaticPaths() {
+  const files = import.meta.glob<MarkdownInstance<Metadata>>('../../../content/{works,journal,pages}/*.md', { eager: true });
+  return Object.entries(files)
+    .filter(([, entry]) => entry.frontmatter.published === true)
+    .map(([file, entry]) => {
+      const [, section, filename] = file.match(/\/(works|journal|pages)\/([^/]+)\.md$/)!;
+      return { params: { section, slug: filename }, props: { entry, section } };
+    });
+}
+const { entry, section } = Astro.props;
+const { Content } = entry;
+const { title, description, date, blocks, cover, coverAlt } = entry.frontmatter;
+---
+<Base title={title} description={description} current={section}>
+  <article>
+    <header class="page-heading">
+      {section !== 'pages' && <a class="plain-link" href={href(section)}>← {section === 'works' ? '作品與成果' : '探索與紀錄'}</a>}
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
+      {date && <time>{date}</time>}
+    </header>
+    {cover && <img class="entry-cover" src={asset(cover)} alt={coverAlt || ''} decoding="async" />}
+    <Blocks blocks={blocks} />
+    <div class="page-panel prose entry-body"><Content /></div>
+  </article>
+</Base>

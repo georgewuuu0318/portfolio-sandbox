@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import Arrow from '../components/Arrow.astro';
+import site from '../config/site';
+import { defaultPages } from '../config/defaults';
+import { asset, href, works, journal } from '../config/content';
+
+export function getStaticPaths() {
+  return defaultPages.map((base) => {
+    const item = site.navigation.find(({ id, page }) => id === base.id && !page);
+    const page = { ...base, ...item, english: item?.english || base.english, description: item?.description || base.description };
+    return { params: { section: base.id }, props: { page } };
+  });
+}
+const { page } = Astro.props;
+const categories = [...new Set(works.map(({ category }) => category).filter(Boolean))];
+---
+<Base title={page.label} description={page.description} current={page.id}>
+  <div class="page-heading">
+    <p class="eyebrow">{page.english}</p>
+    <h1>{page.label}</h1>
+    <p>{page.description}</p>
+  </div>
+  {page.id === 'works' && (works.length ? (
+    <section class="page-panel" aria-label="作品列表">
+      <div class="filters">
+        <label>搜尋作品<input type="search" id="work-search" placeholder="標題、標籤或關鍵字" /></label>
+        <label>分類<select id="work-category"><option value="">全部分類</option>{categories.map((category) => <option>{category}</option>)}</select></label>
+      </div>
+      <EntryList entries={works} section="works" />
+      <p id="no-results" role="status" hidden>找不到符合條件的作品。</p>
+    </section>
+  ) : (
+    <section class="empty-state">
+      <div><h2>尚無公開作品</h2><p>作品發布後，可在這裡依分類查找。</p></div>
+      <div class="chip-list" aria-label="預設作品分類">{site.categories.map((category) => <span>{category}</span>)}</div>
+    </section>
+  ))}
+  {page.id === 'journal' && (journal.length
+    ? <section class="page-panel" aria-label="文章列表"><EntryList entries={journal} section="journal" /></section>
+    : <section class="empty-state"><h2>尚無公開文章</h2></section>)}
+  {page.id === 'about' && (
+    <section class="page-panel profile">
+      <div><h2>{site.role}</h2><p>{site.description}</p></div>
+      {site.profile.sections.map(({ title, text }) => <div><h2>{title}</h2><p>{text}</p></div>)}
+      {site.profile.interests.length > 0 && <div><h2>專業興趣</h2><ul>{site.profile.interests.map((interest) => <li>{interest}</li>)}</ul></div>}
+      {site.profile.milestones.length > 0 && <div><h2>成長歷程</h2><ol class="timeline">{site.profile.milestones.map(({ title, date }) => <li><time>{date}</time><span>{title}</span></li>)}</ol></div>}
+      <a class="plain-link" href={href('cv')}>查看履歷 <Arrow diagonal={false} /></a>
+    </section>
+  )}
+  {page.id === 'cv' && (
+    <section class="page-panel profile">
+      <div><h2>{site.role}</h2>{site.cv.sections.length === 0 && !site.cv.pdf && <p>履歷資料尚未發布。</p>}</div>
+      {site.cv.sections.map(({ title, entries }) => <div><h2>{title}</h2><ul class="cv-list">{entries.map(({ name, date, description }) => <li><strong>{name}</strong><time>{date}</time>{description && <p>{description}</p>}</li>)}</ul></div>)}
+      {site.cv.pdf && <a class="primary-link" href={asset(site.cv.pdf)} download>下載履歷 PDF <Arrow /></a>}
+    </section>
+  )}
+</Base>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#work-search');
+  const category = document.querySelector<HTMLSelectElement>('#work-category');
+  const empty = document.querySelector<HTMLElement>('#no-results');
+  const entries = [...document.querySelectorAll<HTMLElement>('[data-entry]')];
+
+  if (search && category && empty) {
+    const update = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      const tag = category.value;
+      let any = false;
+      for (const entry of entries) {
+        const matches = (!tag || entry.dataset.category === tag) && (!query || Boolean(entry.dataset.search?.includes(query)));
+        entry.hidden = !matches;
+        any ||= matches;
+      }
+      empty.hidden = any;
+    };
+    search.addEventListener('input', update);
+    category.addEventListener('change', update);
+  }
+</script>

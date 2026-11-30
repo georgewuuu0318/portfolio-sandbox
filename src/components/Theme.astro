@@ -1,0 +1,31 @@
+<div class="theme-control">
+  <label class="sr-only" for="theme">顯示模式</label>
+  <span aria-hidden="true" class="theme-icon">◐</span>
+  <select id="theme">
+    <option value="system">跟隨系統</option>
+    <option value="light">淺色</option>
+    <option value="dark">深色</option>
+  </select>
+</div>
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#theme');
+  if (select) {
+    const initialTheme = document.documentElement.dataset.theme || 'system';
+    function syncTheme() {
+      let theme = initialTheme;
+      try { theme = localStorage.getItem('portfolio-theme') || theme; } catch {}
+      if (theme !== 'light' && theme !== 'dark') theme = 'system';
+      document.documentElement.dataset.theme = theme;
+      select!.value = theme;
+    }
+    syncTheme();
+    window.addEventListener('pageshow', syncTheme);
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'portfolio-theme' || event.key === null) syncTheme();
+    });
+    select.addEventListener('change', () => {
+      document.documentElement.dataset.theme = select.value;
+      try { localStorage.setItem('portfolio-theme', select.value); } catch {}
+    });
+  }
+</script>

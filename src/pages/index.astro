@@ -1,0 +1,60 @@
+---
+import Blocks from '../components/Blocks.astro';
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import EntryList from '../components/EntryList.astro';
+import site from '../config/site';
+import { href, works, journal } from '../config/content';
+const summaries = {
+  works: '研究、工程實作與個人專案。',
+  about: '個人背景與學習歷程。',
+  journal: '技術文章、研究心得與學習紀錄。',
+  cv: '教育與專業經歷。',
+};
+---
+<Base title={site.name} current="home">
+  <section class="hero" aria-labelledby="intro">
+    <div class="hero-copy">
+      <p class="eyebrow hero-kicker">{site.role}</p>
+      <h1 id="intro">{site.name}<span aria-hidden="true">.</span></h1>
+      <p>{site.description}</p>
+      <a class="primary-link" href={href('works')}>瀏覽作品 <Arrow diagonal={false} /></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="diagram">
+        <div class="cross"></div>
+        <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+        <div class="orbit orbit-tilted"></div><div class="orbit orbit-vertical"></div>
+        <div class="core"></div><div class="satellite satellite-one"></div><div class="satellite satellite-two"></div>
+      </div>
+    </div>
+  </section>
+  <section class="home-content" aria-labelledby="explore">
+    <h2 id="explore" class="section-title">站內探索</h2>
+    <div class="bento grid grid-cols-1 md:grid-cols-12">
+      {site.home.filter((block) => block.visible).map((block) => (
+        <article class:list={['tile', 'tile-' + block.type, block.type === 'works' || block.type === 'journal' ? 'md:col-span-7' : 'md:col-span-5']}>
+          <a class="tile-link" href={href(block.type)}>
+            <div class="tile-copy">
+              <p class="eyebrow">{block.label}</p>
+              <h3>{block.title}</h3>
+              <p>{summaries[block.type] ?? ''}</p>
+            </div>
+            <Arrow />
+          </a>
+          {block.type === 'works' && works.length > 0 && <EntryList entries={works.slice(0, 3)} section="works" />}
+          {block.type === 'journal' && journal.length > 0 && <EntryList entries={journal.slice(0, 3)} section="journal" />}
+        </article>
+      ))}
+    </div>
+  </section>
+  {site.homeBlocks?.some(({ visible }) => visible !== false) && <div class="home-content"><Blocks blocks={site.homeBlocks} /></div>}
+  {site.profile.interests.length > 0 && <section class="home-content">
+    <h2 class="section-title">目前探索</h2>
+    <ul class="chip-list">{site.profile.interests.map((interest) => <li><span>{interest}</span></li>)}</ul>
+  </section>}
+  {site.profile.milestones.length > 0 && <section class="home-content">
+    <h2 class="section-title">重要里程碑</h2>
+    <ol class="timeline">{site.profile.milestones.map(({ title, date }) => <li><time>{date}</time><span>{title}</span></li>)}</ol>
+  </section>}
+</Base>

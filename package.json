@@ -1,0 +1,26 @@
+{
+  "name": "personal-portfolio",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "cms": "node scripts/cms.mjs",
+    "dev:cms": "node scripts/dev-cms.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/vite": "4.3.5"
+  },
+  "devDependencies": {
+    "decap-server": "3.11.6"
+  }
+}

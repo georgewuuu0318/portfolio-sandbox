@@ -1,0 +1,45 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { href, asset } from '../../../config/content';
+import { repo } from '../../../admin/deployment';
+---
+<Base title="發布與版本管理" noindex>
+  <header class="page-heading">
+    <a class="plain-link" href={href('admin')}>← 管理後台</a>
+    <h1>發布與版本管理</h1>
+  </header>
+  {repo ? <div id="release-tools" data-repo={repo} data-marker={asset('published.json')}>
+    <section class="page-panel tool-panel">
+      <h2>部署狀態</h2>
+      <button id="refresh-runs" type="button">更新部署狀態</button>
+      <div id="deployment-status" role="status"></div>
+      <ul id="deployment-runs"></ul>
+    </section>
+    <section class="page-panel tool-panel">
+      <h2>檔案歷程與還原</h2>
+      <form id="history-form">
+        <label for="history-path">檔案路徑</label>
+        <input id="history-path" name="path" list="common-files" placeholder="content/works/example.md" required />
+        <datalist id="common-files"><option value="src/config/site.json" /><option value="src/config/appearance.json" /></datalist>
+        <button type="submit">查詢歷程</button>
+      </form>
+      <div id="history-status" role="status"></div>
+      <ul id="history-versions"></ul>
+    </section>
+    <section class="page-panel tool-panel">
+      <h2>備份與匯出</h2>
+      <p>下載特定提交的原始碼、設定與媒體。完整 Git 歷史及本機資料的備份方式請見交付操作手冊。</p>
+      <a id="backup-download" class="plain-link" href={'https://github.com/' + repo + '/archive/refs/heads/main.zip'}>下載 main 快照 ZIP</a>
+    </section>
+  </div> : <section class="page-panel"><p>設定 GitHub 儲存庫後，這裡會顯示部署狀態與檔案歷程。</p></section>}
+</Base>
+<style>
+  .tool-panel { margin-bottom: 16px; }
+  h2 { font-weight: 750; font-size: 1.23rem; margin-bottom: 10px; }
+  form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  button, input { border: 1px solid var(--edge); border-radius: 7px; padding: 7px 11px; }
+  button { background: var(--blue-tile); cursor: pointer; }
+  input { width: min(285px, 100%); background: var(--background); }
+  [role=status] { margin-block: 8px; }
+</style>
+<script>import '../../../admin/tools';</script>

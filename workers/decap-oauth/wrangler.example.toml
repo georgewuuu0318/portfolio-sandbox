@@ -1,0 +1,10 @@
+name = "portfolio-decap-oauth"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+CMS_ORIGIN = "https://USERNAME.github.io"
+WORKER_ORIGIN = "https://portfolio-decap-oauth.SUBDOMAIN.workers.dev"
+GITHUB_REPOSITORY = "USERNAME/REPOSITORY"
+# GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are Worker secrets.

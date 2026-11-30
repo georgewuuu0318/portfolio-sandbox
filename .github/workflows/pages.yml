@@ -1,0 +1,68 @@
+name: Portfolio Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
+      - run: pnpm build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          PORTFOLIO_SITE: ${{ steps.pages.outputs.origin }}
+          PORTFOLIO_BASE: ${{ steps.pages.outputs.base_path }}
+          PORTFOLIO_REPO: ${{ github.repository }}
+          PORTFOLIO_OAUTH_URL: ${{ vars.PORTFOLIO_OAUTH_URL }}
+          PORTFOLIO_COMMIT: ${{ github.sha }}
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+          retention-days: 1
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify build is still main
+        env:
+          HEAD_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          current="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          test "$current" = "$HEAD_SHA"
+      - uses: actions/deploy-pages@v4
+        id: deployment

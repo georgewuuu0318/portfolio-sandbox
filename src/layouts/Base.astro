@@ -1,0 +1,59 @@
+---
+import '../styles/site.css';
+import site from '../config/site';
+import { defaultTheme, themeCss } from '../config/theme';
+import { safeUrl } from '../config/blocks';
+import { href, pages } from '../config/content';
+import Theme from '../components/Theme.astro';
+const { title, description = site.description, current = '', noindex = false } = Astro.props;
+const pageTitle = title === site.name ? title : title + '｜' + site.name;
+const navigation = site.navigation.flatMap((item) => {
+  if (item.page) return pages.some(({ slug }) => slug === item.page) ? [{ ...item, path: href('pages/' + item.page) }] : [];
+  return item.id ? [{ ...item, path: href(item.id === 'home' ? '' : item.id) }] : [];
+});
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{pageTitle}</title>
+    <style is:inline set:html={themeCss}></style>
+    <script is:inline define:vars={{ defaultTheme }}>
+      try {
+        const theme = localStorage.getItem('portfolio-theme');
+        document.documentElement.dataset.theme = ['system', 'light', 'dark'].includes(theme) ? theme : defaultTheme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳至主要內容</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={href()}><span aria-hidden="true" class="brand-mark"><i></i></span>{site.name}</a>
+        <nav aria-label="主要導覽">
+          {navigation.map((page) => (
+            <a href={page.path} aria-current={Astro.url.pathname === page.path ? 'page' : undefined}>{page.label}</a>
+          ))}
+        </nav>
+        <Theme />
+      </div>
+    </header>
+    <main id="content" class="shell">
+      <slot />
+    </main>
+    <footer class="shell footer">
+      <span>{site.name}</span>
+      <div>{site.profile.links.filter(({ url }) => safeUrl(url)).map(({ label, url }) => <a href={url}>{label}</a>)}</div>
+      <a href="#content">回到頂端 ↑</a>
+    </footer>
+  </body>
+</html>

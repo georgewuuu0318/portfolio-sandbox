@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../config/content';
+---
+<Base title="找不到頁面" noindex>
+  <div class="page-heading">
+    <h1>找不到頁面</h1>
+    <a class="plain-link" href={href()}>返回首頁 →</a>
+  </div>
+</Base>

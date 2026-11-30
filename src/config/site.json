@@ -1,0 +1,21 @@
+{
+  "name": "個人作品集",
+  "role": "碩士研究生",
+  "description": "整理研究、工程實作與技術探索的個人網站。",
+  "navigation": [
+    { "id": "home", "label": "首頁", "english": "Home" },
+    { "id": "about", "label": "關於我", "english": "About", "description": "個人背景、關注方向與學習歷程。" },
+    { "id": "works", "label": "作品與成果", "english": "Works", "description": "研究、工程實作與個人專案。" },
+    { "id": "journal", "label": "探索與紀錄", "english": "Journal", "description": "技術文章、研究心得與學習紀錄。" },
+    { "id": "cv", "label": "個人履歷", "english": "CV", "description": "教育、研究、工作與專業經歷。" }
+  ],
+  "home": [
+    { "type": "works", "title": "作品與成果", "label": "Works", "visible": true },
+    { "type": "about", "title": "關於我", "label": "About", "visible": true },
+    { "type": "journal", "title": "探索與紀錄", "label": "Journal", "visible": true },
+    { "type": "cv", "title": "個人履歷", "label": "CV", "visible": true }
+  ],
+  "categories": ["學術研究", "工程實作", "人工智慧", "海洋機器人", "數位孿生", "軟體開發", "其他探索"],
+  "profile": { "sections": [], "interests": [], "milestones": [], "links": [] },
+  "cv": { "sections": [], "pdf": "" }
+}

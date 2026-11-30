@@ -1,0 +1,20 @@
+---
+import Arrow from './Arrow.astro';
+import { asset, href } from '../config/content';
+const { entries, section } = Astro.props;
+---
+<ul class="entry-list">
+  {entries.map((entry) => (
+    <li data-entry data-category={entry.category || ''} data-search={[entry.title, entry.description, entry.category, ...(entry.tags || [])].filter(Boolean).join(' ').toLocaleLowerCase()}>
+      <a href={href(section + '/' + entry.slug)}>
+        {entry.cover && <img class="entry-thumb" src={asset(entry.cover)} alt={entry.coverAlt ?? ''} loading="lazy" decoding="async" />}
+        <div>
+          {(entry.category || entry.date) && <p class="eyebrow">{[entry.category, entry.date].filter(Boolean).join(' · ')}</p>}
+          <h3>{entry.title}</h3>
+          {entry.description && <p>{entry.description}</p>}
+        </div>
+        <Arrow />
+      </a>
+    </li>
+  ))}
+</ul>
