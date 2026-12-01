@@ -7,8 +7,15 @@ const { CMS, h, PORTFOLIO_CONFIG: config } = globals;
 
 function preview({ entry, getAsset, widgetFor }: any) {
   const data = entry.get('data').toJS();
+  const mediaFiles: { path: string; url?: string; displayURL?: string }[] = entry.get('mediaFiles')?.toJS() ?? [];
+  const mediaPaths = new Map(mediaFiles.map((file) => ['/' + file.path.replace(/^content\/media\//, 'images/'), file]));
   const html = renderBlocks(data.blocks ?? data.homeBlocks, {
-    asset: (path) => String(getAsset(path) ?? path),
+    asset: (path) => {
+      const file = mediaPaths.get(path);
+      const resolved = file?.url || file?.displayURL || String(getAsset(path) ?? '');
+      if (resolved && resolved !== path) return resolved;
+      return path.startsWith('/images/') ? import.meta.env.BASE_URL.replace(/\/$/, '') + path : path;
+    },
   });
   const homeTiles = Array.isArray(data.home) ? data.home.filter(({ visible }: any) => visible !== false) : [];
   return h('div', { className: 'editor-preview' },
